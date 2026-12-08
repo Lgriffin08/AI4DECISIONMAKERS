@@ -1,0 +1,28 @@
+{
+  "name": "tripcouncil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Travel planner where a council of 8 Claude specialist agents debate and build your trip.",
+  "type": "module",
+  "scripts": {
+    "build:agents": "node scripts/build-agents.mjs",
+    "build": "npm run build:agents && node scripts/copy-vendor.mjs",
+    "typecheck": "npm run build:agents && tsc --noEmit",
+    "test": "npm run build:agents && node --test --experimental-strip-types tests/*.test.ts",
+    "dev": "npm run build && node --experimental-strip-types scripts/dev-server.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@netlify/blobs": "^11.1.12",
+    "dompurify": "^3.5.1"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^6.2.0",
+    "@types/node": "^26.6.11",
+    "marked": "^18.4.1",
+    "typescript": "^7.0.2"
+  }
+}

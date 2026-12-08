@@ -1,4 +1,4 @@
-# AI4DECISIONMAKERS: Travel Agent Team
+# AI4DECISIONMAKERS: TripCouncil travel agent team
 
 This project contains a team of 8 travel specialist agents in `.claude/agents/`.
 
@@ -22,3 +22,9 @@ This project contains a team of 8 travel specialist agents in `.claude/agents/`.
 ## Two ways to run the team
 1. **Subagents (works everywhere):** ask the main session to use the `itinerary-architect` agent. It calls the specialists, then runs a second round where it passes each specialist's findings to the others, and reports the exchanges in a "Team Debate" section.
 2. **Agent team (specialists message each other live):** enabled for this project in `.claude/settings.json` via `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`. Requires an interactive Claude Code session (not `claude -p`). Ask explicitly for an *agent team* and name the agent types to spawn as teammates.
+
+## The TripCouncil web app
+The same agents power a web app (see `README.md`). Edit an agent's behavior in `.claude/agents/<name>.md` only. `npm run build` regenerates `src/agents.generated.ts` from those files, so never edit the generated file.
+- The round order and handoff delivery live in `src/orchestrator.ts`. Agents address teammates in a closing `## Handoffs` section with bullets of the form `- **agent-name:** message`. Keep that format if you change an agent's output section.
+- Run `npm test` and `npm run typecheck` after changes. `npm run dev` serves the app locally (demo mode without an API key).
+- Deployed on Netlify from `main`: `netlify.toml`, functions in `netlify/functions/`, secrets `ANTHROPIC_API_KEY` and optional `ACCESS_CODE` set in Netlify.

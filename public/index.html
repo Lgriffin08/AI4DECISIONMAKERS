@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TripCouncil: eight travel experts plan your trip together</title>
+  <meta name="description" content="Eight AI travel specialists check visas, safety, local laws, routes, stays, transport and budget, then debate and agree on your trip plan.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">🧭 TripCouncil</a>
+      <p class="tagline">Eight travel specialists plan your trip together, and you watch them work it out.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="intro" class="card">
+      <h1>Plan a trip with a team that checks each other's work</h1>
+      <p>Visa, Safety and Local Laws go first, because a blocked border or an unsafe law beats any beach. Then Destination, Accommodation, Transportation and Budget build the trip. The Itinerary Architect settles their disagreements and writes your plan.</p>
+      <div class="examples">
+        <span class="examples-label">Try an example:</span>
+        <button type="button" class="chip" data-example="honeymoon">Same-sex honeymoon</button>
+        <button type="button" class="chip" data-example="japan">Japan with medication and a drone</button>
+        <button type="button" class="chip" data-example="europe">Nigerian passport in Europe</button>
+        <button type="button" class="chip" data-example="seasia">Solo backpacking Southeast Asia</button>
+      </div>
+    </section>
+
+    <form id="trip-form" class="card" novalidate>
+      <h2>Your trip</h2>
+      <label class="full"><span>What trip are you dreaming about? <span class="req" aria-hidden="true">*</span></span>
+        <textarea name="request" rows="3" required maxlength="2000" placeholder="e.g. Two weeks of beaches and great food in September. Torn between Bali and the Maldives."></textarea>
+      </label>
+      <div class="grid">
+        <label><span>Passport nationality <span class="req" aria-hidden="true">*</span></span>
+          <input name="passports" required maxlength="200" placeholder="e.g. US (both travelers)">
+          <small>Entry rules depend on the passport, not where you live.</small>
+        </label>
+        <label>Departing from
+          <input name="departureCity" maxlength="200" placeholder="e.g. Miami">
+        </label>
+        <label>When
+          <input name="when" maxlength="200" placeholder="e.g. September 2027, flexible by a week">
+        </label>
+        <label>Trip length
+          <input name="nights" maxlength="100" placeholder="e.g. 14 nights">
+        </label>
+        <label>Who is traveling
+          <input name="party" maxlength="400" placeholder="e.g. married couple, both 30s">
+        </label>
+        <label>Budget
+          <input name="budget" maxlength="200" placeholder="e.g. $20,000–30,000 total for two">
+        </label>
+      </div>
+      <label class="full">Interests and pace
+        <input name="interests" maxlength="600" placeholder="e.g. beaches, privacy, food, some culture and wildlife; relaxed pace">
+      </label>
+      <label class="full">Anything the safety and law experts should know?
+        <textarea name="constraints" rows="2" maxlength="800" placeholder="Optional: regular medications, health or mobility needs, diet, and identity factors that can affect safety abroad (for example LGBTQ+, religion, traveling solo as a woman)."></textarea>
+        <small>Only used to plan this trip. It changes which laws and risks apply to you.</small>
+      </label>
+
+      <fieldset class="mode">
+        <legend>How to run it</legend>
+        <label class="radio"><input type="radio" name="mode" value="live"> <span><strong>Real research</strong>: the agents search official sources. Takes about 5–8 minutes.</span></label>
+        <label class="radio"><input type="radio" name="mode" value="demo"> <span><strong>Demo</strong>: sample text that shows how the team works. Free and instant, but not real advice.</span></label>
+        <p id="live-unavailable" class="notice" hidden>Real research isn't switched on for this site yet (no API key), so demo mode is selected.</p>
+        <label id="access-code-row" class="full" hidden>Access code
+          <input name="accessCode" type="password" autocomplete="off" maxlength="200">
+          <small>This site's owner requires a code for real research runs.</small>
+        </label>
+      </fieldset>
+
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="primary" id="submit">Convene the council</button>
+    </form>
+
+    <section id="council" hidden>
+      <div class="council-head">
+        <h2>Council room</h2>
+        <span id="run-status" class="pill">Starting…</span>
+      </div>
+      <div class="council-grid">
+        <aside class="card roster" aria-label="Agents">
+          <ul id="roster"></ul>
+        </aside>
+        <div class="card feed-card">
+          <ol id="feed" class="feed" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan" class="card" hidden>
+      <div class="plan-head">
+        <h2>Your plan</h2>
+        <div class="plan-actions">
+          <button type="button" id="copy-plan">Copy</button>
+          <button type="button" id="download-plan">Download .md</button>
+          <button type="button" id="new-trip">Plan another trip</button>
+        </div>
+      </div>
+      <article id="plan-body" class="markdown"></article>
+    </section>
+
+    <p class="disclaimer">TripCouncil gives general travel information, not legal, immigration or medical advice. Rules and advisories change: confirm every visa, law and safety point with official sources before you book.</p>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
