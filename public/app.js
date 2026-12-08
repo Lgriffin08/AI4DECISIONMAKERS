@@ -39,6 +39,8 @@ const EXAMPLES = {
   },
 };
 
+const STATUS_TEXT = { waiting: "at the gate", working: "researching…", done: "stamped ✓", failed: "missed flight" };
+
 const $ = (sel) => document.querySelector(sel);
 const form = $("#trip-form");
 const feed = $("#feed");
@@ -142,7 +144,8 @@ function resetCouncil() {
         { id: `r-${name}`, class: `roster-item c-${a.color}`, "data-status": "waiting" },
         el("span", { class: "avatar" }, a.icon),
         el("span", { class: "who" }, el("strong", {}, a.label), el("small", {}, a.role)),
-        el("span", { class: "status" }, "waiting"),
+        el("span", { class: "status" }, STATUS_TEXT.waiting),
+        el("span", { class: "stamp-mark", "aria-hidden": "true" }, "APPROVED"),
       ),
     ),
   );
@@ -185,8 +188,8 @@ async function poll() {
 
 function setRunStatus(status, demo) {
   const pill = $("#run-status");
-  const labels = { queued: "Starting…", running: "In session…", done: "Plan ready", failed: "Stopped" };
-  pill.textContent = (labels[status] ?? status) + (demo ? " (demo)" : "");
+  const labels = { queued: "BOARDING", running: "IN FLIGHT ✈", done: "LANDED ✓", failed: "DELAYED" };
+  pill.textContent = (labels[status] ?? status.toUpperCase()) + (demo ? " · DEMO" : "");
   pill.dataset.status = status;
 }
 
@@ -196,7 +199,7 @@ function renderEvent(ev) {
       const item = document.getElementById(`r-${ev.agent}`);
       if (item) {
         item.dataset.status = ev.status;
-        item.querySelector(".status").textContent = ev.status;
+        item.querySelector(".status").textContent = STATUS_TEXT[ev.status] ?? ev.status;
         if (ev.note) item.title = ev.note;
       }
       if (ev.status === "failed") {
@@ -205,13 +208,22 @@ function renderEvent(ev) {
       break;
     }
     case "round":
-      feed.append(el("li", { class: "event round" }, el("span", { class: "round-num" }, `Round ${ev.round}`), el("strong", {}, ev.title), el("p", {}, ev.detail)));
+      feed.append(
+        el(
+          "li",
+          { class: "event round" },
+          el("span", { class: "leg-plane", "aria-hidden": "true" }, "✈"),
+          el("span", { class: "round-num" }, `Leg ${ev.round}`),
+          el("strong", {}, ev.title),
+          el("p", {}, ev.detail),
+        ),
+      );
       break;
     case "report": {
       const details = el(
         "details",
         { class: "report" },
-        el("summary", {}, agentTag(ev.agent), ev.round === 2 ? " replied to teammates" : " filed a report"),
+        el("summary", {}, agentTag(ev.agent), ev.round === 2 ? " 💬 replied to teammates" : " 📄 filed a field report"),
         el("div", { class: "markdown", html: md(ev.text) }),
       );
       feed.append(el("li", { class: "event" }, details));
@@ -222,8 +234,13 @@ function renderEvent(ev) {
         el(
           "li",
           { class: "event handoff" },
-          el("div", { class: "route" }, agentTag(ev.from), el("span", { class: "arrow", "aria-label": "to" }, "→"), agentTag(ev.to)),
-          el("div", { class: "bubble markdown", html: md(ev.text) }),
+          el(
+            "div",
+            { class: "postcard" },
+            el("div", { class: "route" }, agentTag(ev.from), el("span", { class: "arrow", "aria-label": "to" }, "✈"), agentTag(ev.to)),
+            el("div", { class: "postcard-text markdown", html: md(ev.text) }),
+            el("span", { class: "postmark", "aria-hidden": "true" }, AGENTS[ev.from]?.icon ?? "✉️"),
+          ),
         ),
       );
       break;
@@ -231,7 +248,7 @@ function renderEvent(ev) {
       state.planText = ev.text;
       $("#plan-body").innerHTML = md(ev.text);
       $("#plan").hidden = false;
-      feed.append(el("li", { class: "event done" }, agentTag("itinerary-architect"), " delivered the plan. ", el("a", { href: "#plan" }, "Read it below ↓")));
+      feed.append(el("li", { class: "event done" }, "🎉 ", agentTag("itinerary-architect"), " delivered your itinerary. ", el("a", { href: "#plan" }, "Open it below ↓")));
       break;
     case "error":
       feed.append(el("li", { class: "event error" }, `The run stopped: ${ev.message}`));

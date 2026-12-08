@@ -5,108 +5,151 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TripCouncil: eight travel experts plan your trip together</title>
   <meta name="description" content="Eight AI travel specialists check visas, safety, local laws, routes, stays, transport and budget, then debate and agree on your trip plan.">
+  <meta name="theme-color" content="#7cc8f0">
+  <link rel="preload" href="/vendor/fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/vendor/fonts/nunito-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧳</text></svg>">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="/">🧭 TripCouncil</a>
-      <p class="tagline">Eight travel specialists plan your trip together, and you watch them work it out.</p>
+  <header class="sky" id="top">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="cloud c1" aria-hidden="true"></div>
+    <div class="cloud c2" aria-hidden="true"></div>
+    <div class="cloud c3" aria-hidden="true"></div>
+    <svg class="flight-path" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M -20 220 C 220 40, 520 260, 760 110 S 1120 30, 1240 70" />
+    </svg>
+    <div class="plane" aria-hidden="true">✈️</div>
+
+    <nav class="wrap topbar">
+      <a class="brand" href="/"><span class="brand-badge">🧳</span> TripCouncil</a>
+      <span class="topbar-note">8 travel experts · 1 trip · 0 surprises</span>
+    </nav>
+
+    <div class="wrap hero" id="intro">
+      <p class="eyebrow">✨ Your travel dream team</p>
+      <h1>Where to next?<br><span class="h1-accent">Let the council plan it.</span></h1>
+      <p class="lede">Eight travel specialists check your visa, safety and local laws first, then map the route, find stays, book the hops and balance the budget. You watch them debate and agree on one plan.</p>
+      <div class="examples">
+        <span class="examples-label">Pack an example:</span>
+        <button type="button" class="tag" data-example="honeymoon"><span class="tag-hole"></span>🏝️ Same-sex honeymoon</button>
+        <button type="button" class="tag" data-example="japan"><span class="tag-hole"></span>🌸 Japan with meds &amp; a drone</button>
+        <button type="button" class="tag" data-example="europe"><span class="tag-hole"></span>🥐 Nigerian passport in Europe</button>
+        <button type="button" class="tag" data-example="seasia"><span class="tag-hole"></span>🎒 Solo in Southeast Asia</button>
+      </div>
     </div>
+
+    <svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave-back" d="M0,64 C240,112 480,16 720,48 C960,80 1200,112 1440,64 L1440,120 L0,120 Z" />
+      <path class="wave-mid" d="M0,80 C200,48 440,112 720,80 C1000,48 1240,96 1440,80 L1440,120 L0,120 Z" />
+      <path class="wave-front" d="M0,96 C260,120 520,72 760,96 C1000,120 1220,88 1440,100 L1440,120 L0,120 Z" />
+    </svg>
   </header>
 
   <main class="wrap">
-    <section id="intro" class="card">
-      <h1>Plan a trip with a team that checks each other's work</h1>
-      <p>Visa, Safety and Local Laws go first, because a blocked border or an unsafe law beats any beach. Then Destination, Accommodation, Transportation and Budget build the trip. The Itinerary Architect settles their disagreements and writes your plan.</p>
-      <div class="examples">
-        <span class="examples-label">Try an example:</span>
-        <button type="button" class="chip" data-example="honeymoon">Same-sex honeymoon</button>
-        <button type="button" class="chip" data-example="japan">Japan with medication and a drone</button>
-        <button type="button" class="chip" data-example="europe">Nigerian passport in Europe</button>
-        <button type="button" class="chip" data-example="seasia">Solo backpacking Southeast Asia</button>
+    <form id="trip-form" class="boarding-pass" novalidate>
+      <div class="pass-head">
+        <span class="pass-airline">✈ TRIPCOUNCIL AIR</span>
+        <span class="pass-title">Boarding pass</span>
+        <span class="pass-class">Class: Dreamer</span>
       </div>
-    </section>
 
-    <form id="trip-form" class="card" novalidate>
-      <h2>Your trip</h2>
-      <label class="full"><span>What trip are you dreaming about? <span class="req" aria-hidden="true">*</span></span>
-        <textarea name="request" rows="3" required maxlength="2000" placeholder="e.g. Two weeks of beaches and great food in September. Torn between Bali and the Maldives."></textarea>
-      </label>
-      <div class="grid">
-        <label><span>Passport nationality <span class="req" aria-hidden="true">*</span></span>
-          <input name="passports" required maxlength="200" placeholder="e.g. US (both travelers)">
-          <small>Entry rules depend on the passport, not where you live.</small>
+      <div class="pass-body">
+        <label class="full"><span>Where's your heart set on? <span class="req" aria-hidden="true">*</span></span>
+          <textarea name="request" rows="3" required maxlength="2000" placeholder="e.g. Two weeks of beaches and great food in September. Torn between Bali and the Maldives."></textarea>
         </label>
-        <label>Departing from
-          <input name="departureCity" maxlength="200" placeholder="e.g. Miami">
+        <div class="grid">
+          <label><span>🛂 Passport nationality <span class="req" aria-hidden="true">*</span></span>
+            <input name="passports" required maxlength="200" placeholder="e.g. US (both travelers)">
+            <small>Entry rules depend on the passport, not where you live.</small>
+          </label>
+          <label><span>🛫 Departing from</span>
+            <input name="departureCity" maxlength="200" placeholder="e.g. Miami">
+          </label>
+          <label><span>📅 When</span>
+            <input name="when" maxlength="200" placeholder="e.g. September 2027, flexible by a week">
+          </label>
+          <label><span>🌙 Trip length</span>
+            <input name="nights" maxlength="100" placeholder="e.g. 14 nights">
+          </label>
+          <label><span>👥 Who's coming</span>
+            <input name="party" maxlength="400" placeholder="e.g. married couple, both 30s">
+          </label>
+          <label><span>💸 Budget</span>
+            <input name="budget" maxlength="200" placeholder="e.g. $20,000–30,000 total for two">
+          </label>
+        </div>
+        <label class="full"><span>💛 Interests and pace</span>
+          <input name="interests" maxlength="600" placeholder="e.g. beaches, privacy, food, some culture and wildlife; relaxed pace">
         </label>
-        <label>When
-          <input name="when" maxlength="200" placeholder="e.g. September 2027, flexible by a week">
-        </label>
-        <label>Trip length
-          <input name="nights" maxlength="100" placeholder="e.g. 14 nights">
-        </label>
-        <label>Who is traveling
-          <input name="party" maxlength="400" placeholder="e.g. married couple, both 30s">
-        </label>
-        <label>Budget
-          <input name="budget" maxlength="200" placeholder="e.g. $20,000–30,000 total for two">
+        <label class="full"><span>🛡️ Anything the safety and law experts should know?</span>
+          <textarea name="constraints" rows="2" maxlength="800" placeholder="Optional: regular medications, health or mobility needs, diet, and identity factors that can affect safety abroad (for example LGBTQ+, religion, traveling solo as a woman)."></textarea>
+          <small>Only used to plan this trip. It changes which laws and risks apply to you.</small>
         </label>
       </div>
-      <label class="full">Interests and pace
-        <input name="interests" maxlength="600" placeholder="e.g. beaches, privacy, food, some culture and wildlife; relaxed pace">
-      </label>
-      <label class="full">Anything the safety and law experts should know?
-        <textarea name="constraints" rows="2" maxlength="800" placeholder="Optional: regular medications, health or mobility needs, diet, and identity factors that can affect safety abroad (for example LGBTQ+, religion, traveling solo as a woman)."></textarea>
-        <small>Only used to plan this trip. It changes which laws and risks apply to you.</small>
-      </label>
 
-      <fieldset class="mode">
-        <legend>How to run it</legend>
-        <label class="radio"><input type="radio" name="mode" value="live"> <span><strong>Real research</strong>: the agents search official sources. Takes about 5–8 minutes.</span></label>
-        <label class="radio"><input type="radio" name="mode" value="demo"> <span><strong>Demo</strong>: sample text that shows how the team works. Free and instant, but not real advice.</span></label>
-        <p id="live-unavailable" class="notice" hidden>Real research isn't switched on for this site yet (no API key), so demo mode is selected.</p>
-        <label id="access-code-row" class="full" hidden>Access code
+      <div class="perforation" aria-hidden="true"></div>
+
+      <div class="pass-stub">
+        <fieldset class="mode">
+          <legend>Choose your flight</legend>
+          <label class="radio"><input type="radio" name="mode" value="live"> <span><strong>🌍 Real research</strong><br><small>The agents search official sources. About 5–8 minutes.</small></span></label>
+          <label class="radio"><input type="radio" name="mode" value="demo"> <span><strong>🎈 Demo flight</strong><br><small>Sample text that shows how the team works. Free and instant, not real advice.</small></span></label>
+        </fieldset>
+        <p id="live-unavailable" class="notice" hidden>Real research isn't switched on for this site yet (no API key), so the demo flight is selected.</p>
+        <label id="access-code-row" class="full" hidden><span>🔑 Access code</span>
           <input name="accessCode" type="password" autocomplete="off" maxlength="200">
           <small>This site's owner requires a code for real research runs.</small>
         </label>
-      </fieldset>
-
-      <p id="form-error" class="error" role="alert" hidden></p>
-      <button type="submit" class="primary" id="submit">Convene the council</button>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary" id="submit">🛫 Convene the council</button>
+        <p class="gate">Gate: Council room · Seat: Window · Snacks: on us</p>
+      </div>
     </form>
 
     <section id="council" hidden>
       <div class="council-head">
-        <h2>Council room</h2>
-        <span id="run-status" class="pill">Starting…</span>
+        <h2>🗺️ The council room</h2>
+        <span id="run-status" class="board" role="status">BOARDING</span>
       </div>
       <div class="council-grid">
-        <aside class="card roster" aria-label="Agents">
+        <aside class="roster" aria-label="Agents">
+          <h3 class="roster-title">Passport stamps</h3>
           <ul id="roster"></ul>
         </aside>
-        <div class="card feed-card">
+        <div class="feed-card">
           <ol id="feed" class="feed" aria-live="polite"></ol>
         </div>
       </div>
     </section>
 
-    <section id="plan" class="card" hidden>
+    <section id="plan" class="journal" hidden>
+      <span class="tape tape-left" aria-hidden="true"></span>
+      <span class="tape tape-right" aria-hidden="true"></span>
       <div class="plan-head">
-        <h2>Your plan</h2>
+        <h2>📔 Your itinerary</h2>
         <div class="plan-actions">
-          <button type="button" id="copy-plan">Copy</button>
-          <button type="button" id="download-plan">Download .md</button>
-          <button type="button" id="new-trip">Plan another trip</button>
+          <button type="button" id="copy-plan">📋 Copy</button>
+          <button type="button" id="download-plan">⬇️ Download .md</button>
+          <button type="button" id="new-trip">🧭 Plan another trip</button>
         </div>
       </div>
       <article id="plan-body" class="markdown"></article>
+      <p class="bon-voyage">Bon voyage! 🌅</p>
     </section>
-
-    <p class="disclaimer">TripCouncil gives general travel information, not legal, immigration or medical advice. Rules and advisories change: confirm every visa, law and safety point with official sources before you book.</p>
   </main>
+
+  <footer class="sea">
+    <svg class="waves waves-footer" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave-back" d="M0,64 C240,112 480,16 720,48 C960,80 1200,112 1440,64 L1440,120 L0,120 Z" />
+      <path class="wave-front" d="M0,96 C260,120 520,72 760,96 C1000,120 1220,88 1440,100 L1440,120 L0,120 Z" />
+    </svg>
+    <div class="wrap footer-inner">
+      <p class="footer-brand">🧳 TripCouncil <span class="footer-boat" aria-hidden="true">⛵</span></p>
+      <p class="disclaimer">TripCouncil gives general travel information, not legal, immigration or medical advice. Rules and advisories change: confirm every visa, law and safety point with official sources before you book.</p>
+    </div>
+  </footer>
 
   <script type="module" src="/app.js"></script>
 </body>
