@@ -9,7 +9,14 @@
   <link rel="preload" href="/vendor/fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/vendor/fonts/nunito-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧳</text></svg>">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TripCouncil">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
   <header class="sky" id="top">
@@ -23,8 +30,16 @@
     <div class="plane" aria-hidden="true">✈️</div>
 
     <nav class="wrap topbar">
-      <a class="brand" href="/"><span class="brand-badge">🧳</span> TripCouncil</a>
-      <span class="topbar-note">8 travel experts · 1 trip · 0 surprises</span>
+      <a class="brand" href="/"><img class="brand-badge" src="/icons/icon-192.png" alt=""> TripCouncil</a>
+      <div class="topbar-right">
+        <span class="topbar-note">8 travel experts · 1 trip · 0 surprises</span>
+        <button type="button" id="install-app" class="install-btn" hidden>📲 Install app</button>
+      </div>
+      <div id="ios-hint" class="ios-hint" role="dialog" aria-label="How to install on iPhone or iPad" hidden>
+        <strong>Install TripCouncil</strong>
+        <p>In Safari, tap the <b>Share</b> button <span aria-hidden="true">⬆️</span>, then <b>Add to Home Screen</b>.</p>
+        <button type="button" id="ios-hint-close">Got it</button>
+      </div>
     </nav>
 
     <div class="wrap hero" id="intro">

@@ -281,3 +281,14 @@ details.report .markdown { border-left: 4px solid var(--kraft); background: colo
 @media (max-width: 860px) { .roster-item .status { min-width: 0; text-align: left; } }
 .feed a { color: var(--sea-deep); font-weight: 800; }
 @media (prefers-color-scheme: dark) { .feed a { color: var(--cyan); } }
+
+/* ---------- install app ---------- */
+.topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.install-btn { background: var(--paper); border: 2px solid transparent; box-shadow: var(--shadow); color: var(--ink); font-size: .95rem; padding: 7px 14px; }
+.install-btn:hover { border-color: var(--sea); }
+.ios-hint { position: absolute; right: 20px; top: 70px; z-index: 5; max-width: 280px; background: var(--paper); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; }
+.ios-hint p { margin: 6px 0 10px; font-size: .95rem; }
+img.brand-badge { padding: 0; object-fit: cover; }
+/* In the installed app there is no browser bar, so give the page a little breathing room at the top. */
+@media (display-mode: standalone) { .topbar { padding-top: max(18px, env(safe-area-inset-top)); } }
+@media (max-width: 600px) { .topbar-right .install-btn { display: inline-block; } }

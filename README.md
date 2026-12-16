@@ -62,6 +62,14 @@ Notes:
 - **Rate limit:** `/api/plan` allows 3 runs per minute per visitor.
 - **Cost:** each real run makes about 10 Claude calls plus web searches. Watch your usage in the Claude Console for the first few runs to learn the real cost per trip.
 
+## Install it as an app
+
+TripCouncil is a Progressive Web App, so people can install it from the website. There's no app store involved.
+- **Chrome or Edge (Windows, Mac, Android):** tap **📲 Install app** in the top bar, or the install icon in the address bar.
+- **iPhone or iPad:** in Safari, tap **Share**, then **Add to Home Screen**. The Install app button shows these steps.
+
+The installed app opens full screen with the suitcase icon. Without a connection it shows a friendly offline page. The service worker (`public/sw.js`) caches only the app shell, never `/api/` responses. To ship a big change to the shell, bump `VERSION` in `sw.js`. The icon artwork is `scripts/icon.svg`, and the PNGs live in `public/icons/`.
+
 ## Project layout
 
 ```

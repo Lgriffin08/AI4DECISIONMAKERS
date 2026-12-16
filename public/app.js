@@ -287,6 +287,48 @@ $("#new-trip").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+// ---------- install as an app ----------
+
+function setupInstall() {
+  const button = $("#install-app");
+  const hint = $("#ios-hint");
+  const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (installed) return;
+
+  // Chrome, Edge and Android: the browser offers an install prompt we can trigger from our button.
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e;
+    button.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferred = null;
+    button.hidden = true;
+  });
+
+  // iPhone and iPad Safari have no install prompt: show how to add it to the Home Screen instead.
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS) button.hidden = false;
+
+  button.addEventListener("click", async () => {
+    if (deferred) {
+      deferred.prompt();
+      await deferred.userChoice;
+      deferred = null;
+      button.hidden = true;
+    } else if (isIOS) {
+      hint.hidden = !hint.hidden;
+    }
+  });
+  $("#ios-hint-close").addEventListener("click", () => (hint.hidden = true));
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+setupInstall();
+
 // ---------- boot ----------
 
 await loadSettings();

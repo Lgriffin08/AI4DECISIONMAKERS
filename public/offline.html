@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TripCouncil: you're offline</title>
+  <meta name="theme-color" content="#6ec1ef">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png">
+</head>
+<body>
+  <header class="sky">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="cloud c1" aria-hidden="true"></div>
+    <div class="cloud c2" aria-hidden="true"></div>
+    <nav class="wrap topbar"><a class="brand" href="/"><img class="brand-badge" src="/icons/icon-192.png" alt=""> TripCouncil</a></nav>
+    <div class="wrap hero">
+      <p class="eyebrow">📡 No signal</p>
+      <h1>You're offline.<br><span class="h1-accent">The council is waiting at the gate.</span></h1>
+      <p class="lede">The travel experts need the internet to research your trip. Reconnect and tap the button to try again.</p>
+      <button type="button" class="primary" onclick="location.reload()">🔄 Try again</button>
+    </div>
+    <svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave-back" d="M0,64 C240,112 480,16 720,48 C960,80 1200,112 1440,64 L1440,120 L0,120 Z" />
+      <path class="wave-front" d="M0,96 C260,120 520,72 760,96 C1000,120 1220,88 1440,100 L1440,120 L0,120 Z" />
+    </svg>
+  </header>
+</body>
+</html>

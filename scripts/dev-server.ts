@@ -10,7 +10,16 @@ import { executeRun, memoryStore, RUN_ID } from "../src/runs.ts";
 
 const PORT = Number(process.env.PORT ?? 8888);
 const ROOT = join(process.cwd(), "public");
-const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css" };
+const TYPES: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".css": "text/css",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".webmanifest": "application/manifest+json",
+};
 const store = memoryStore();
 const live = Boolean(process.env.ANTHROPIC_API_KEY);
 const demoDelay = Number(process.env.DEMO_DELAY_MS ?? 1200);
