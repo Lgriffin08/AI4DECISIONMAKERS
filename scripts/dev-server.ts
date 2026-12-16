@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { createClaudeCaller } from "../src/claude.ts";
+import { authConfigFrom, checkLiveAccess, memoryUsage, publicAuthSettings } from "../src/auth.ts";
 import { createDemoCaller } from "../src/demo.ts";
 import { parseProfile, ProfileError } from "../src/profile.ts";
 import { executeRun, memoryStore, RUN_ID } from "../src/runs.ts";
@@ -22,6 +23,8 @@ const TYPES: Record<string, string> = {
 };
 const store = memoryStore();
 const live = Boolean(process.env.ANTHROPIC_API_KEY);
+const auth = authConfigFrom((name) => process.env[name]);
+const usage = memoryUsage();
 const demoDelay = Number(process.env.DEMO_DELAY_MS ?? 1200);
 
 const json = (res: import("node:http").ServerResponse, status: number, body: unknown) => {
@@ -32,7 +35,7 @@ const json = (res: import("node:http").ServerResponse, status: number, body: unk
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
   try {
-    if (url.pathname === "/api/settings") return json(res, 200, { liveAvailable: live, accessCodeRequired: false });
+    if (url.pathname === "/api/settings") return json(res, 200, { liveAvailable: live, accessCodeRequired: false, ...publicAuthSettings(auth) });
 
     if (url.pathname === "/api/status") {
       const id = url.searchParams.get("id") ?? "";
@@ -54,6 +57,10 @@ createServer(async (req, res) => {
         profile = parseProfile(body.profile);
       } catch (err) {
         return json(res, 400, { error: err instanceof ProfileError ? err.message : "Bad profile" });
+      }
+      if (!demo && auth) {
+        const denied = await checkLiveAccess({ cfg: auth, token: body.token, usage });
+        if (denied) return json(res, 403, { error: denied });
       }
       // Like a Netlify background function: answer now, keep working.
       void executeRun({ id: body.id, profile, store, demo, caller: demo ? createDemoCaller(demoDelay) : createClaudeCaller() });

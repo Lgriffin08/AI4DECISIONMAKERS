@@ -292,3 +292,22 @@ img.brand-badge { padding: 0; object-fit: cover; }
 /* In the installed app there is no browser bar, so give the page a little breathing room at the top. */
 @media (display-mode: standalone) { .topbar { padding-top: max(18px, env(safe-area-inset-top)); } }
 @media (max-width: 600px) { .topbar-right .install-btn { display: inline-block; } }
+
+/* ---------- Google sign-in and My trips ---------- */
+.google-btn { display: inline-flex; align-items: center; gap: 8px; }
+.g-logo { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0); color: #fff; font: 700 .8rem/1 var(--font-display); }
+.account-btn { display: inline-flex; align-items: center; gap: 8px; }
+.account-avatar { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--coral); color: #fff; font: 700 .9rem/1 var(--font-display); }
+/* Fixed, so the sky's overflow: hidden can't clip it. */
+.account-menu { position: fixed; top: 72px; right: max(20px, calc((100vw - 1120px) / 2 + 20px)); z-index: 50; width: min(340px, calc(100vw - 40px)); max-width: none; max-height: calc(100vh - 90px); overflow-y: auto; }
+.account-who { margin: 0 0 10px; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+.trip-list { list-style: none; margin: 8px 0 12px; padding: 0; max-height: 320px; overflow-y: auto; }
+.trip-list li { display: flex; align-items: center; gap: 6px; border-top: 1px dashed var(--line); }
+.trip-link { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 2px; color: var(--ink); text-decoration: none; }
+.trip-link:hover .trip-title { color: var(--sea-deep); text-decoration: underline; }
+.trip-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.trip-link small { color: var(--muted); }
+.trip-remove { background: none; border: 0; box-shadow: none; color: var(--muted); padding: 6px 8px; font-size: .9rem; }
+.trip-remove:hover { color: var(--err); }
+.trip-empty { color: var(--muted); font-size: .92rem; padding: 6px 0; }
+.link-btn { background: none; border: 0; box-shadow: none; padding: 0; color: var(--sea-deep); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }

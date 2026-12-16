@@ -62,6 +62,26 @@ Notes:
 - **Rate limit:** `/api/plan` allows 3 runs per minute per visitor.
 - **Cost:** each real run makes about 10 Claude calls plus web searches. Watch your usage in the Claude Console for the first few runs to learn the real cost per trip.
 
+## Google sign-in (optional)
+
+When `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set in Netlify, real research runs need a Google sign-in. Demo flights stay open to everyone. Signed-in travelers get a **My trips** menu that lists every trip they started, on any device.
+
+| Netlify variable | What it does |
+|---|---|
+| `SUPABASE_URL` | Your Supabase project URL, e.g. `https://abcd.supabase.co` |
+| `SUPABASE_ANON_KEY` | The project's publishable (anon) key. It's public by design; row-level security protects the data |
+| `DAILY_RUN_LIMIT` | Optional. Real research trips per person per day (UTC). Default 3 |
+| `ALLOWED_EMAILS` | Optional. Comma-separated Google emails. If set, only these people can run real research |
+
+One-time setup:
+1. **Supabase:** create a project and run `supabase/migrations/20261216000000_trips.sql` (the `trips` table with row-level security).
+2. **Google Cloud Console:** under APIs & Services, set up the OAuth consent screen, then create an **OAuth client ID** of type *Web application*. Add `https://<your-project>.supabase.co/auth/v1/callback` as an authorized redirect URI.
+3. **Supabase → Authentication → Sign In / Providers → Google:** turn it on and paste the client ID and secret.
+4. **Supabase → Authentication → URL Configuration:** set the Site URL to your Netlify address and add `https://<your-site>.netlify.app/**` (and `http://localhost:8888/**` for local dev) to the redirect URLs.
+5. **Netlify:** add the variables above and redeploy.
+
+How it's checked: the page sends the Supabase access token with each real run, and the background function confirms it with Supabase before it calls Claude. Daily counts live in the `trip-usage` Netlify Blobs store. `ACCESS_CODE` still applies if set; with sign-in on, you can remove it.
+
 ## Install it as an app
 
 TripCouncil is a Progressive Web App, so people can install it from the website. There's no app store involved.

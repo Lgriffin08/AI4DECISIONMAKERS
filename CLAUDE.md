@@ -28,3 +28,4 @@ The same agents power a web app (see `README.md`). Edit an agent's behavior in `
 - The round order and handoff delivery live in `src/orchestrator.ts`. Agents address teammates in a closing `## Handoffs` section with bullets of the form `- **agent-name:** message`. Keep that format if you change an agent's output section.
 - Run `npm test` and `npm run typecheck` after changes. `npm run dev` serves the app locally (demo mode without an API key).
 - Deployed on Netlify from `main`: `netlify.toml`, functions in `netlify/functions/`, secrets `ANTHROPIC_API_KEY` and optional `ACCESS_CODE` set in Netlify.
+- Optional Google sign-in through Supabase Auth (`src/auth.ts`, `supabase/migrations/`): on when `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set; it gates real research runs only. See the README for the setup steps.

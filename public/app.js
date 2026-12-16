@@ -44,7 +44,7 @@ const STATUS_TEXT = { waiting: "at the gate", working: "researching…", done: "
 const $ = (sel) => document.querySelector(sel);
 const form = $("#trip-form");
 const feed = $("#feed");
-const state = { runId: null, seen: 0, timer: null, planText: "", settings: { liveAvailable: false, accessCodeRequired: false } };
+const state = { runId: null, seen: 0, timer: null, planText: "", settings: { liveAvailable: false, accessCodeRequired: false, auth: null }, sb: null, session: null };
 
 const md = (text) => DOMPurify.sanitize(marked.parse(text ?? "", { breaks: false }));
 const el = (tag, attrs = {}, ...children) => {
@@ -85,6 +85,7 @@ async function loadSettings() {
 function toggleAccessCode() {
   const live = form.querySelector('input[value="live"]').checked;
   $("#access-code-row").hidden = !(live && state.settings.accessCodeRequired);
+  $("#signin-needed").hidden = !(live && state.settings.liveAvailable && state.settings.auth && !state.session);
 }
 
 form.addEventListener("change", (e) => {
@@ -112,16 +113,27 @@ form.addEventListener("submit", async (e) => {
     return;
   }
   const { mode, accessCode, ...profile } = data;
+  if (mode === "live" && state.settings.auth && !state.session) {
+    err.textContent = "Please sign in with Google first to run real research, or pick the demo flight.";
+    err.hidden = false;
+    $("#signin-needed").hidden = false;
+    return;
+  }
   const id = crypto.randomUUID();
   $("#submit").disabled = true;
   try {
+    const token = state.sb ? (await state.sb.auth.getSession()).data.session?.access_token : undefined;
     const res = await fetch("/api/plan", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, profile, demo: mode === "demo", accessCode }),
+      body: JSON.stringify({ id, profile, demo: mode === "demo", accessCode, token }),
     });
     if (res.status === 429) throw new Error("Too many trips started from here in the last minute. Please wait a moment and try again.");
-    if (!res.ok && res.status !== 202) throw new Error(`The server answered ${res.status}. Please try again.`);
+    if (!res.ok && res.status !== 202) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error ?? `The server answered ${res.status}. Please try again.`);
+    }
+    saveTrip(id, profile.request, mode === "demo");
     location.hash = `run=${id}`;
     startWatching(id);
   } catch (ex) {
@@ -329,8 +341,139 @@ if ("serviceWorker" in navigator) {
 }
 setupInstall();
 
+// ---------- Google sign-in and saved trips (Supabase Auth) ----------
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+
+async function setupAuth() {
+  const cfg = state.settings.auth;
+  if (!cfg) return;
+  if (state.settings.dailyLimit) $("#daily-limit").textContent = String(state.settings.dailyLimit);
+  try {
+    await loadScript("/vendor/supabase.js");
+  } catch {
+    return; // offline: sign-in simply isn't offered
+  }
+  // PKCE: Google sends the visitor back with ?code=…, which supabase-js swaps for a session.
+  state.sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
+    auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+  });
+  state.sb.auth.onAuthStateChange((_event, session) => {
+    // Supabase calls this inside its own lock, so update the page outside it.
+    setTimeout(() => showAccount(session), 0);
+  });
+  const { data } = await state.sb.auth.getSession();
+  showAccount(data.session);
+
+  // Clean the sign-in code out of the address bar and return to the trip the visitor was on.
+  const url = new URL(location.href);
+  if (url.searchParams.has("code") || url.searchParams.has("error")) {
+    if (url.searchParams.has("error")) showFormError(`Google sign-in didn't finish: ${url.searchParams.get("error_description") ?? url.searchParams.get("error")}`);
+    url.searchParams.delete("code");
+    url.searchParams.delete("error");
+    url.searchParams.delete("error_code");
+    url.searchParams.delete("error_description");
+    const back = sessionStorage.getItem("tc-return-hash") ?? "";
+    sessionStorage.removeItem("tc-return-hash");
+    history.replaceState(null, "", url.pathname + url.search + (url.hash || back));
+  }
+
+  const signIn = async () => {
+    sessionStorage.setItem("tc-return-hash", location.hash);
+    const { error } = await state.sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${location.origin}/` },
+    });
+    if (error) showFormError(`Couldn't start Google sign-in: ${error.message}`);
+  };
+  $("#sign-in").addEventListener("click", signIn);
+  $("#signin-inline").addEventListener("click", signIn);
+  $("#sign-out").addEventListener("click", async () => {
+    await state.sb.auth.signOut();
+    toggleMenu(false);
+  });
+  $("#account-btn").addEventListener("click", () => toggleMenu($("#account-menu").hidden));
+  document.addEventListener("click", (e) => {
+    if (!$("#account-menu").hidden && !e.target.closest("#account-menu, #account-btn")) toggleMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") toggleMenu(false);
+  });
+}
+
+function showFormError(message) {
+  const err = $("#form-error");
+  err.textContent = message;
+  err.hidden = false;
+}
+
+function showAccount(session) {
+  state.session = session ?? null;
+  const user = session?.user;
+  $("#sign-in").hidden = Boolean(user);
+  $("#account-btn").hidden = !user;
+  if (user) {
+    const name = user.user_metadata?.full_name || user.email || "?";
+    $("#account-avatar").textContent = name.trim().charAt(0).toUpperCase();
+    $("#account-email").textContent = user.email ?? name;
+  } else {
+    toggleMenu(false);
+  }
+  toggleAccessCode();
+}
+
+function toggleMenu(open) {
+  $("#account-menu").hidden = !open;
+  $("#account-btn").setAttribute("aria-expanded", String(open));
+  if (open) loadTrips();
+}
+
+async function saveTrip(id, request, demo) {
+  if (!state.sb || !state.session) return;
+  const title = request.trim().replace(/\s+/g, " ").slice(0, 120);
+  await state.sb.from("trips").insert({ id, title, demo }).then(() => {}, () => {});
+}
+
+async function loadTrips() {
+  const list = $("#trip-list");
+  list.replaceChildren(el("li", { class: "trip-empty" }, "Loading your trips…"));
+  const { data, error } = await state.sb.from("trips").select("id, title, demo, created_at").order("created_at", { ascending: false }).limit(50);
+  if (error) {
+    list.replaceChildren(el("li", { class: "trip-empty" }, "Couldn't load your trips. Please try again."));
+    return;
+  }
+  $("#trip-empty").hidden = data.length > 0;
+  list.replaceChildren(
+    ...data.map((trip) => {
+      const when = new Date(trip.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      const open = el("a", { href: `#run=${trip.id}`, class: "trip-link" }, el("span", { class: "trip-title" }, trip.title), el("small", {}, `${when}${trip.demo ? " · demo" : ""}`));
+      open.addEventListener("click", (e) => {
+        e.preventDefault();
+        history.replaceState(null, "", `#run=${trip.id}`);
+        toggleMenu(false);
+        startWatching(trip.id);
+      });
+      const remove = el("button", { type: "button", class: "trip-remove", "aria-label": `Remove ${trip.title} from my trips`, title: "Remove" }, "✕");
+      remove.addEventListener("click", async () => {
+        const { error: delError } = await state.sb.from("trips").delete().eq("id", trip.id);
+        if (!delError) loadTrips();
+      });
+      return el("li", {}, open, remove);
+    }),
+  );
+}
+
 // ---------- boot ----------
 
 await loadSettings();
+await setupAuth();
 const resume = location.hash.match(/run=([0-9a-f-]{36})/);
 if (resume) startWatching(resume[1]);

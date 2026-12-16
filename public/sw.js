@@ -1,6 +1,6 @@
 // TripCouncil service worker: makes the app installable, loads it fast, and shows a
 // friendly page when offline. Trip runs (/api/*) always go to the network.
-const VERSION = "tripcouncil-v1";
+const VERSION = "tripcouncil-v2";
 const SHELL = [
   "/offline.html",
   "/styles.css",

@@ -1,7 +1,8 @@
 import type { Config } from "@netlify/functions";
 import { createClaudeCaller } from "../../src/claude.ts";
 import { createDemoCaller } from "../../src/demo.ts";
-import { netlifyStore } from "../../src/netlify-store.ts";
+import { authConfigFrom, checkLiveAccess } from "../../src/auth.ts";
+import { netlifyStore, netlifyUsage } from "../../src/netlify-store.ts";
 import { parseProfile, ProfileError } from "../../src/profile.ts";
 import { executeRun, RUN_ID } from "../../src/runs.ts";
 import type { RunState } from "../../src/types.ts";
@@ -38,6 +39,11 @@ export default async (req: Request) => {
     if (accessCode && body.accessCode !== accessCode) return fail("The access code is missing or wrong.");
     if (!Netlify.env.get("ANTHROPIC_API_KEY")) {
       return fail("This site has no ANTHROPIC_API_KEY set yet. Add it in Netlify's environment variables, or try demo mode.");
+    }
+    const auth = authConfigFrom((name) => Netlify.env.get(name));
+    if (auth) {
+      const denied = await checkLiveAccess({ cfg: auth, token: body.token, usage: netlifyUsage() });
+      if (denied) return fail(denied);
     }
   }
 
